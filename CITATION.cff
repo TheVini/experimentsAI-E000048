@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this experiment, please cite it as below."
+title: "E000048: Do the CIFAR-10 verdicts on ternary CNNs survive 100 epochs of training instead of 30? Training length by weight precision"
+type: dataset
+authors:
+  - family-names: "Gomes de Barros"
+    given-names: "Vinicius"
+    orcid: "https://orcid.org/0009-0008-5124-9603"
+version: "1.0.0"
+date-released: "2026-12-27"
+license: CC-BY-4.0
+repository-code: "https://github.com/TheVini/experimentsAI-E000048"
+identifiers:
+  - type: url
+    value: "https://huggingface.co/spaces/Vigomba/experimentsAI"
+    description: "Hugging Face Space listing all published experiments"
+abstract: "Short training runs are a common proxy for low-bit networks, but the accuracy cost of ternary weights may depend on the training length. We trained a small CIFAR-10 CNN, dense or with absmean ternary weights, for 30 and for 100 epochs, each of the 4 cells tuned at its own length with 8 independent trials of 2 seeds and evaluated on 8 final seeds (exploratory, reduced protocol). The ternary network was 0.87 pp below the dense one at 30 epochs (88.51% against 89.38%) and 1.48 pp [1.29, 1.66] below at 100 epochs (89.69% against 91.16%), so the pre-registered equivalence within 1 pp at 100 epochs was not shown, while the change of the penalty between the lengths stayed inside 1 pp (-0.61 pp [-0.88, -0.33]). The dense network gained 1.78 pp from the extra epochs and the ternary one 1.17 pp. Scope is one small CNN, one dataset, two lengths and the reduced protocol; the result is suggestive."
+keywords:
+  - "training length"
+  - "ternary weights"
+  - "equivalence"
+  - "replication"

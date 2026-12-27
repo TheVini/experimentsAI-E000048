@@ -1,0 +1,7 @@
+arm: fp
+epochs: 30
+head_init_mult: 0.21698844395027708
+lr: 0.008327241803940526
+median_val_acc: 88.705
+val_acc: 89.18
+weight_decay: 4.0469927092735394e-05

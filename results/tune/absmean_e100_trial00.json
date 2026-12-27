@@ -1,0 +1,17 @@
+{
+ "arm": "absmean",
+ "epochs": 100,
+ "trial": 0,
+ "cfg": {
+  "lr": 0.0018379637952871857,
+  "weight_decay": 0.011722401883035005,
+  "head_init_mult": 0.11681068754348942
+ },
+ "acc": 89.08,
+ "acc_by_seed": [
+  89.38,
+  88.78
+ ],
+ "train_seconds": 406.603428264003,
+ "diverged": false
+}

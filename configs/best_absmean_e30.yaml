@@ -1,0 +1,7 @@
+arm: absmean
+epochs: 30
+head_init_mult: 1.5287929060222725
+lr: 0.009933942159864054
+median_val_acc: 86.32000000000001
+val_acc: 88.31
+weight_decay: 6.303193111057823e-05

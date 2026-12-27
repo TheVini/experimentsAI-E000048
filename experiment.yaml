@@ -1,0 +1,186 @@
+id: E000048
+title: Do the CIFAR-10 verdicts on ternary CNNs survive 100 epochs of training instead of 30? Training length by weight precision
+slug: training-length-ternary-cnn
+status: concluded
+derived_from: E000007
+techniques:
+- training length (30 against 100 epochs)
+- absmean ternary weights (BitNet b1.58)
+- independent tuning draws per cell, same-length tuning proxy
+- equivalence test (TOST) with Holm
+references:
+- title: Ternary Weight Networks (arXiv:1605.04711), found in the 2026-12-26 search
+  url: https://arxiv.org/abs/1605.04711
+  reason: reports that the gap between ternary and full-precision networks shrinks as the model gets larger; the CIFAR-10
+    gap is about 0.3 points; says nothing controlled about the training length
+- title: Trained Ternary Quantization (arXiv:1612.01064), found in the 2026-12-26 search
+  url: https://arxiv.org/abs/1612.01064
+  reason: ternary ResNets matching or beating full precision on CIFAR-10, with long schedules; the reported gaps depend on
+    the baseline run
+- title: Compute-Optimal Quantization-Aware Training (arXiv:2509.22935), found in the 2026-12-26 search
+  url: https://arxiv.org/abs/2509.22935
+  reason: scaling law over the full-precision and the quantization-aware token budgets; the quantization-aware budget should
+    grow with total training; not a ternary-from-scratch CNN
+- title: E000007 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000007
+  reason: 'parent: the CIFAR-10 CNN, the fp and absmean-ternary arms, the equivalence claim at 30 epochs'
+- title: E000086 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000086
+  reason: the training script, the tuning protocol and the equivalence reading of intervals reused here
+fields:
+- image classification
+- low-bit neural networks
+hypothesis:
+  h1: 'On CIFAR-10 with the CNN of E000007 (conv 64-64-128-128 and a 2-layer head, AdamW, one-cycle, flip-and-crop augmentation,
+    8 final seeds per cell, each of the 4 cells tuned at its own length with 8 independent trials of 2 tuning seeds), the
+    ternary (absmean) network stays equivalent to the dense one within +-1.0 pp at 100 epochs (C1: Delta_100 = acc_tern -
+    acc_fp inside +-1.0 pp by two one-sided Welch tests) and the penalty does not change by 1 pp or more between 30 and 100
+    epochs (C2: D = Delta_100 - Delta_30 inside +-1.0 pp), both by TOST with Holm over the two contrasts.'
+  h0: At least one of C1 and C2 is not shown (the interval of the penalty at 100 epochs reaches 1 pp, or the change of the
+    penalty between the lengths reaches 1 pp).
+  preregistered_on: '2026-12-26'
+  preregistered_commit: 8531ffdf
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- training length
+- ternary weights
+- equivalence
+- replication
+pros:
+- Same-length tuning for every cell (8 independent trials of 2 tuning seeds at 30 and at 100 epochs) with matched schedules,
+  so the penalty at each length is measured against a dense network tuned equally; 8 final seeds per cell with spreads of
+  0.14 to 0.21 pp
+- 'Answers a question that every CIFAR-10 verdict of this repository depends on: the ternary penalty is not stable with the
+  training length, 0.87 pp at 30 epochs and 1.48 pp at 100, because the dense network gains 1.78 pp from the extra epochs
+  and the ternary one 1.17 pp'
+- 'Pre-registered equivalence tests with Holm: the failure of C1 and the success of C2 are read with intervals, not only verdicts,
+  and the exploratory marker and the reduced protocol were written down before the first run'
+cons:
+- 'Exploratory by design: 8 seeds and 8 trials of 2 tuning seeds per cell instead of 10 and 12 of 3, so the tuned optimum
+  is noisy and the intervals wider than planned; several selected weight decays sit at an edge of the search range (dense
+  at 100 epochs 0.098, upper edge 0.1; the others below 1e-4, near the lower edge), so the penalty at each length depends
+  partly on the range'
+- One small CNN (0.36M parameters), one dataset (CIFAR-10), two lengths (30 and 100 epochs) and standard augmentation only;
+  the Muon, Wav-KAN and WHT-head findings of E000011 and E000013 were not rerun, so nothing is said about whether those verdicts
+  change with the length
+- The one-cycle schedule scales with the number of epochs, so the two lengths differ in the learning-rate path as well as
+  in the number of steps; a 300-epoch or a different schedule could move the penalty again
+potential_benefits: 'A caution for reading the 30-epoch proxy results of this repository and of other low-bit studies: on
+  this small CNN the ternary penalty at 100 epochs (1.48 pp) was larger than at 30 epochs (0.87 pp), so a short proxy can
+  make weight ternarization look cheaper than it is'
+conclusion: 'Suggestive, exploratory (8 seeds and 8 trials of 2 tuning seeds per cell instead of 10 and 12 of 3): H1 is not
+  supported. C1 fails: at 100 epochs the ternary (absmean) CNN is 1.48 pp [1.29, 1.66] below the dense one on CIFAR-10 (89.69%
+  against 91.16%), so equivalence within +-1 pp is not shown (TOST p = 0.9999; the whole 90% interval, -1.63 to -1.33, lies
+  beyond the margin). C2 is shown: the change of the penalty between 30 and 100 epochs, D = -0.61 pp [-0.88, -0.33] (90% interval
+  -0.83 to -0.38), lies inside +-1 pp (Holm p = 0.0066), i.e. the penalty grew by 0.4 to 0.9 pp but not by 1 pp or more. The
+  30-epoch cells give an exploratory penalty of 0.87 pp [0.65, 1.09] (88.51% against 89.38%) under this tuning protocol, larger
+  than the 0.7 pp of E000007 and not shown equivalent within 1 pp either (TOST p = 0.11). The dense network gains 1.78 pp
+  [1.59, 1.98] from 30 to 100 epochs and the ternary network 1.17 pp [0.96, 1.38], so the 30-epoch proxy understates the cost
+  of ternary weights on CIFAR-10 in this setup. The expectation written before the run (penalty at 100 epochs near 0.7 pp
+  like at 30, H1 about even odds, C1 the likeliest failure) was right about the failure and wrong about its size. No run diverged
+  (32 final runs). Limits: several selected weight decays sit at an edge of the search range (dense at 100 epochs 0.098 against
+  the upper edge 0.1; the others below 1e-4, near the lower edge 1e-5), so the tuned optima are partly set by the range, and
+  the reduced protocol widens the intervals.'
+abstract: Short training runs are a common proxy for low-bit networks, but the accuracy cost of ternary weights may depend
+  on the training length. We trained a small CIFAR-10 CNN, dense or with absmean ternary weights, for 30 and for 100 epochs,
+  each of the 4 cells tuned at its own length with 8 independent trials of 2 seeds and evaluated on 8 final seeds (exploratory,
+  reduced protocol). The ternary network was 0.87 pp below the dense one at 30 epochs (88.51% against 89.38%) and 1.48 pp
+  [1.29, 1.66] below at 100 epochs (89.69% against 91.16%), so the pre-registered equivalence within 1 pp at 100 epochs was
+  not shown, while the change of the penalty between the lengths stayed inside 1 pp (-0.61 pp [-0.88, -0.33]). The dense network
+  gained 1.78 pp from the extra epochs and the ternary one 1.17 pp. Scope is one small CNN, one dataset, two lengths and the
+  reduced protocol; the result is suggestive.
+exploratory:
+  final_seeds: 8
+  tuning_draws: 8
+  full_protocol:
+    final_seeds: 10
+    tuning_draws: 12
+  reason: the 100-epoch cells cost about 3.3 times a 30-epoch cell in tuning and in final runs; with the full protocol (12
+    trials x 3 tuning seeds at 100 epochs) the experiment would need about 7 GPU hours, out of proportion to a replication
+    check
+concluded_on: '2026-12-27'
+findings:
+- id: F-197
+  kind: positive
+  statement: 'Suggestive, exploratory (8 seeds, 8 trials of 2 tuning seeds per cell): at 100 epochs the absmean-ternary CIFAR-10
+    CNN is 1.48 pp [1.29, 1.66] below the dense one (89.69% against 91.16%), so the equivalence within 1 pp of E000007 is
+    not shown at that length (TOST p = 0.9999), while the change of the penalty between 30 and 100 epochs, -0.61 pp [-0.88,
+    -0.33], stays inside 1 pp (Holm p = 0.0066).'
+- id: F-198
+  kind: positive
+  statement: 'Exploratory: the dense CNN gains 1.78 pp [1.59, 1.98] from 30 to 100 epochs on CIFAR-10 and the ternary one
+    1.17 pp [0.96, 1.38], so the penalty grows from 0.87 pp [0.65, 1.09] at 30 epochs (88.51% against 89.38%) to 1.48 pp at
+    100, and the 30-epoch proxy understates the ternary cost in this setup; the 30-epoch penalty under this tuning protocol
+    is itself larger than the 0.7 pp of E000007 and not shown equivalent within 1 pp (TOST p = 0.11).'
+ers:
+  conclusion:
+    date: '2026-12-27'
+    N: 1.5
+    E: 2.5
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-27 searches (snippet-level) found a ternary-weight paper that relates the gap to full precision
+        to model size, ternary ResNets matching full precision with long schedules, and a scaling-law study of quantization-aware
+        training budgets, but no controlled comparison of the same ternary CNN against its dense twin at two training lengths
+        with equal tuning per length: a replication and extension of the repository''s own finding along one axis, with little
+        new in method.'
+      E: 'Exploratory evidence, capped at 2.5: 8 seeds and 8 trials of 2 tuning seeds per cell (full protocol 10 and 12 of
+        3); the interaction-type contrast C2 is shown inside 1 pp (Holm p = 0.0066) but the equivalence at 100 epochs (C1)
+        is not confirmed, the penalty being 1.48 pp [1.29, 1.66] and the 90% interval lying wholly beyond the margin; one
+        small CNN, one dataset and two lengths, and some selected weight decays at the range edges.'
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit 8531ffdf); one-command script; CIFAR-10
+        downloads from the standard source; 03:39:06 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: A narrow practical hint for reading short-proxy results on small ternary CNNs (the ternary penalty grew from 0.87
+        to 1.48 pp between 30 and 100 epochs), on one network and one dataset and without a recommendation for any deployment,
+        so it is a hint for a design, not a validated rule.
+      C: 'Quantization-aware training budgets and schedules are active: the searches returned a 2025 scaling-law paper and
+        a 2026 extended-training study of 4-bit networks next to the 2016 ternary papers, so the question of how training
+        length changes the low-bit penalty is current though not central.'
+    search_queries:
+    - ternary weight networks training length epochs accuracy gap to full precision shrinks with longer training CIFAR-10
+      quantization-aware training schedule
+    - low-bit quantization-aware training needs more epochs than full precision, short training schedule underestimates quantized
+      network accuracy
+  last_commit:
+    date: '2026-12-27'
+    N: 1.5
+    E: 2.5
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-27 searches (snippet-level) found a ternary-weight paper that relates the gap to full precision
+        to model size, ternary ResNets matching full precision with long schedules, and a scaling-law study of quantization-aware
+        training budgets, but no controlled comparison of the same ternary CNN against its dense twin at two training lengths
+        with equal tuning per length: a replication and extension of the repository''s own finding along one axis, with little
+        new in method.'
+      E: 'Exploratory evidence, capped at 2.5: 8 seeds and 8 trials of 2 tuning seeds per cell (full protocol 10 and 12 of
+        3); the interaction-type contrast C2 is shown inside 1 pp (Holm p = 0.0066) but the equivalence at 100 epochs (C1)
+        is not confirmed, the penalty being 1.48 pp [1.29, 1.66] and the 90% interval lying wholly beyond the margin; one
+        small CNN, one dataset and two lengths, and some selected weight decays at the range edges.'
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit 8531ffdf); one-command script; CIFAR-10
+        downloads from the standard source; 03:39:06 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: A narrow practical hint for reading short-proxy results on small ternary CNNs (the ternary penalty grew from 0.87
+        to 1.48 pp between 30 and 100 epochs), on one network and one dataset and without a recommendation for any deployment,
+        so it is a hint for a design, not a validated rule.
+      C: 'Quantization-aware training budgets and schedules are active: the searches returned a 2025 scaling-law paper and
+        a 2026 extended-training study of 4-bit networks next to the 2016 ternary papers, so the question of how training
+        length changes the low-bit penalty is current though not central.'
+    search_queries:
+    - ternary weight networks training length epochs accuracy gap to full precision shrinks with longer training CIFAR-10
+      quantization-aware training schedule
+    - low-bit quantization-aware training needs more epochs than full precision, short training schedule underestimates quantized
+      network accuracy
